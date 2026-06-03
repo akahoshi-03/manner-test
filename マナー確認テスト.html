@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お客様宅内作業マナー 確認テスト</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: #f0f4f8;
+    color: #333;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: white;
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 0.85rem; opacity: 0.9; }
+  .badge {
+    display: inline-block;
+    background: #ff5252;
+    color: white;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+    font-weight: 700;
+  }
+
+  /* スタート画面 */
+  #start-screen {
+    background: white;
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  #start-screen h2 { font-size: 1.1rem; margin-bottom: 16px; color: #1a73e8; }
+  #start-screen p { font-size: 0.9rem; color: #555; line-height: 1.7; margin-bottom: 20px; }
+  .name-input-wrap { margin-bottom: 20px; }
+  .name-input-wrap label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+  .name-input-wrap input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border 0.2s;
+  }
+  .name-input-wrap input:focus { outline: none; border-color: #1a73e8; }
+  .rules {
+    background: #fff8e1;
+    border-left: 4px solid #ffa000;
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: left;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+  .btn-start {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s;
+  }
+  .btn-start:hover { opacity: 0.9; }
+
+  /* テスト画面 */
+  #test-screen { display: none; }
+  .progress-wrap {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #e8eaf6;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1a73e8, #42a5f5);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .q-number {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1a73e8;
+    background: #e8f0fe;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    background: white;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: #1a73e8;
+    background: #e8f0fe;
+  }
+  .choice-btn.correct {
+    border-color: #2e7d32;
+    background: #e8f5e9;
+    color: #1b5e20;
+    font-weight: 600;
+  }
+  .choice-btn.wrong {
+    border-color: #c62828;
+    background: #ffebee;
+    color: #b71c1c;
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  .feedback {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+  .feedback.correct {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-left: 4px solid #4caf50;
+  }
+  .feedback.wrong {
+    background: #ffebee;
+    color: #c62828;
+    border-left: 4px solid #f44336;
+  }
+  .feedback-icon { font-size: 1.2rem; margin-right: 4px; }
+
+  .btn-next {
+    display: none;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    background: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-next:hover { opacity: 0.9; }
+
+  /* 結果画面 */
+  #result-screen { display: none; }
+  .result-card {
+    background: white;
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .result-icon { font-size: 4rem; margin-bottom: 16px; }
+  .result-score {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #1a73e8;
+    margin-bottom: 6px;
+  }
+  .result-label { font-size: 1rem; color: #555; margin-bottom: 20px; }
+  .pass-msg {
+    background: #e8f5e9;
+    border-radius: 10px;
+    padding: 14px;
+    color: #2e7d32;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+  .fail-msg {
+    background: #ffebee;
+    border-radius: 10px;
+    padding: 14px;
+    color: #c62828;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+  .wrong-list {
+    text-align: left;
+    background: #fff3e0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .wrong-list h3 { font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; color: #e65100; }
+  .wrong-list li {
+    font-size: 0.83rem;
+    line-height: 1.6;
+    margin-bottom: 6px;
+    list-style: none;
+    padding-left: 0;
+  }
+  .btn-retry {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #e53935, #b71c1c);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .send-status {
+    font-size: 0.82rem;
+    color: #666;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+  .send-status.ok { color: #2e7d32; }
+  .send-status.err { color: #c62828; }
+
+  .attempt-badge {
+    display: inline-block;
+    background: #e8eaf6;
+    color: #3949ab;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📋 お客様宅内作業マナー 確認テスト</h1>
+    <p>通信工事 現場マナー・手順ガイド</p>
+    <span class="badge">100点取得まで再挑戦</span>
+  </div>
+
+  <!-- スタート画面 -->
+  <div id="start-screen">
+    <h2>テストを始める前に</h2>
+    <p>マナーガイドの内容から<strong>15問</strong>出題されます。<br>全問正解（100点）で合格となります。</p>
+    <div class="name-input-wrap">
+      <label for="player-name">お名前を入力してください</label>
+      <input type="text" id="player-name" placeholder="例：山田 太郎" maxlength="30">
+    </div>
+    <div class="rules">
+      ⚠️ <strong>テストのルール</strong><br>
+      ・全15問、4択から1つ選択<br>
+      ・100点（全問正解）で合格<br>
+      ・不合格の場合は最初からやり直し<br>
+      ・合格結果は自動的に記録されます
+    </div>
+    <button class="btn-start" onclick="startTest()">テスト開始</button>
+  </div>
+
+  <!-- テスト画面 -->
+  <div id="test-screen">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">問題 1 / 15</span>
+        <span id="attempt-text">1回目</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-number" id="q-number">問題 1</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問題へ →</button>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-screen">
+    <div class="result-card">
+      <div class="result-icon" id="result-icon"></div>
+      <div class="attempt-badge" id="attempt-badge"></div>
+      <div class="result-score" id="result-score"></div>
+      <div class="result-label">/ 100点</div>
+      <div id="result-msg"></div>
+      <div class="wrong-list" id="wrong-list" style="display:none">
+        <h3>📌 間違えた問題（復習しましょう）</h3>
+        <ul id="wrong-items"></ul>
+      </div>
+      <button class="btn-retry" id="btn-action" onclick="retryTest()">もう一度挑戦する</button>
+      <div class="send-status" id="send-status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// ▼▼▼ Google Apps Script のURLをここに貼る ▼▼▼
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwJvFI-6GsBLLK_9Xq-idlUPqXvEeKOSUXF0S1A5f2lrWJjymAhYN6C1noEQdGgw3nSJw/exec";
+// ▲▲▲ セットアップ後に置き換えてください ▲▲▲
+// =============================================
+
+const questions = [
+  {
+    q: "お客様宅を訪問する際の基本的な心構えとして、最も正しいものはどれですか？",
+    choices: [
+      "技術力が最重要なので、礼儀よりも作業効率を優先する",
+      "お客様に招かれた専門家として、常に敬意と感謝の気持ちを持って行動する",
+      "工事を早く終わらせることが最優先であり、挨拶は省略してよい",
+      "お客様のプライベートな空間なので、できるだけ目立たないようにする"
+    ],
+    correct: 1,
+    explanation: "お客様のご自宅・事務所は「プライベートな空間」であり、「お客様に招かれた専門家」として、常に敬意と感謝の気持ちを持って行動することが基本です。"
+  },
+  {
+    q: "訪問前の電話連絡（事前アポ）をかける時間帯として正しいのはどれですか？",
+    choices: [
+      "朝7:00〜夜22:00の間",
+      "朝8:00〜夜20:00の間",
+      "朝9:00〜夕方18:00の間",
+      "朝10:00〜夕方17:00の間"
+    ],
+    correct: 2,
+    explanation: "電話連絡は朝9:00〜夕方18:00の間に行います。早朝・夜間への電話は厳禁です。"
+  },
+  {
+    q: "電話をかけてお客様が出なかった場合、折り返しかけ直すまでの間隔として正しいのはどれですか？",
+    choices: [
+      "5分以上間隔をあけてかけ直す",
+      "10分以上間隔をあけてかけ直す",
+      "20分以上間隔をあけてかけ直す",
+      "30分以上間隔をあけてかけ直す"
+    ],
+    correct: 3,
+    explanation: "出なかった場合は30分以上間隔をあけてから再度連絡します。連続してかけ直すのは失礼にあたります。"
+  },
+  {
+    q: "「了解しました」の代わりに使うべき正しい敬語として、最も適切なのはどれですか？",
+    choices: [
+      "わかりました",
+      "OK です",
+      "かしこまりました／承知いたしました",
+      "了解でございます"
+    ],
+    correct: 2,
+    explanation: "「了解しました」は使わず、「かしこまりました」または「承知いたしました」を使います。"
+  },
+  {
+    q: "玄関で靴を脱いだ後、靴の置き方として正しいのはどれですか？",
+    choices: [
+      "脱いだままの向きで、入口の正面に置く",
+      "揃えて端に置く",
+      "玄関の外に出しておく",
+      "靴袋に入れて持ち歩く"
+    ],
+    correct: 1,
+    explanation: "靴は必ず揃えて端に置きます。玄関の正面には置きません。"
+  },
+  {
+    q: "インターホンを押したときの応対の言葉として、正しいのはどれですか？",
+    choices: [
+      "「こんにちは、工事に来ました」",
+      "「〇〇（会社名）の△△と申します。本日の光回線工事でお伺いいたしました」",
+      "「光回線の工事です。開けてください」",
+      "「お届けものです」"
+    ],
+    correct: 1,
+    explanation: "インターホンでは「会社名・氏名・用件（工事内容）」を必ず伝えます。"
+  },
+  {
+    q: "作業開始前にお客様へ確認・説明すべき内容として、正しくないものはどれですか？",
+    choices: [
+      "工事内容・作業範囲・所要時間を説明する",
+      "養生とケーブルの配線ルートについて合意を得る",
+      "写真撮影が必要な場合は事前に断る",
+      "工具・資材の料金をお客様に提示する"
+    ],
+    correct: 3,
+    explanation: "料金の提示は作業開始前の確認事項ではありません。工事内容・範囲・時間の説明、養生・配線ルートの合意、撮影の断りが必要です。"
+  },
+  {
+    q: "お客様宅内での私的行動として、厳禁ではないものはどれですか？",
+    choices: [
+      "断りなくトイレを使用する",
+      "業務中にスマートフォンを私用で使用する",
+      "工具のメーカー名をお客様に聞かれて答える",
+      "断りなく飲食を行う"
+    ],
+    correct: 2,
+    explanation: "工具のメーカー名を聞かれて答えることは問題ありません。トイレ・私用電話・飲食はいずれも断りなく行うことは厳禁です。"
+  },
+  {
+    q: "電動工具（ドリル等）を使用する前にお客様に伝えるべき言葉として正しいのはどれですか？",
+    choices: [
+      "何も言わずに使用を開始する",
+      "「少し作業します」と一言伝える",
+      "「ドリルを使用します。少々大きな音が出ます」と事前に伝える",
+      "作業後に「うるさくてすみませんでした」と謝る"
+    ],
+    correct: 2,
+    explanation: "電動工具使用前は「ドリルを使用します。少々大きな音が出ます」と事前にお客様へ伝えることが必要です。"
+  },
+  {
+    q: "騒音を伴う作業が原則禁止とされている時間帯はどれですか？",
+    choices: [
+      "朝8:00以前と夜20:00以降",
+      "朝9:00以前と夜18:00以降",
+      "朝10:00以前と夜19:00以降",
+      "昼12:00〜13:00の休憩時間"
+    ],
+    correct: 1,
+    explanation: "朝9:00以前・夜18:00以降の騒音を伴う作業は原則禁止です。"
+  },
+  {
+    q: "床・壁・家具を保護するために使用すべきものはどれですか？",
+    choices: [
+      "新聞紙",
+      "養生シート",
+      "ビニール袋",
+      "段ボール"
+    ],
+    correct: 1,
+    explanation: "床・壁・家具は養生シートで保護してから作業を開始します。"
+  },
+  {
+    q: "作業中に壁・床などを傷つけてしまった場合、最初にすべき対応はどれですか？",
+    choices: [
+      "作業終了後にまとめて報告する",
+      "自分で修繕してからお客様に報告する",
+      "作業を即停止し、速やかにお客様と上長に報告する",
+      "お客様には伝えず、会社に連絡だけする"
+    ],
+    correct: 2,
+    explanation: "物損が発生した場合は作業を直ちに停止し、お客様にすぐに状況を報告・謝罪します。隠蔽は絶対にしてはいけません。"
+  },
+  {
+    q: "お客様からクレームを受けた際の最初の対応として正しいのはどれですか？",
+    choices: [
+      "正当な理由があれば、まず自分の立場を説明する",
+      "「おっしゃる通りでございます。大変申し訳ございません」と受け止める",
+      "「担当ではないので上の者に代わります」とすぐに電話を渡す",
+      "クレームの原因を即座に分析して反論する"
+    ],
+    correct: 1,
+    explanation: "クレームを受けた際はまず「おっしゃる通りでございます。大変申し訳ございません」と受け止めます。たとえ正当な理由があっても言い訳・反論は絶対にしません。"
+  },
+  {
+    q: "作業完了後、お客様にしていただくべきことはどれですか？",
+    choices: [
+      "工事完了書類への署名・捺印のみ",
+      "動作確認（接続・速度等）を自身に行ってもらう",
+      "作業箇所の清掃を手伝ってもらう",
+      "工事完了の写真撮影をしてもらう"
+    ],
+    correct: 1,
+    explanation: "作業完了後は必ずお客様自身に動作確認（「接続できますか？」「速度はいかがでしょうか？」）を行ってもらいます。"
+  },
+  {
+    q: "物損が発生した際の示談対応として正しいのはどれですか？",
+    choices: [
+      "個人の判断でお客様に現金を手渡して解決する",
+      "後日、個人的にお詫びの品を持参して解決する",
+      "修繕・補償の対応は会社として正式に行う旨をお客様に伝える",
+      "お客様が納得すれば、どのような方法でも問題ない"
+    ],
+    correct: 2,
+    explanation: "個人判断での示談・現金手渡しは絶対にしてはいけません。修繕・補償の対応は会社として正式に行う旨をお客様に伝え、必ず会社を通して対応します。"
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let attempt = 1;
+let wrongQuestions = [];
+let playerName = "";
+let answered = false;
+let startTime = null;
+
+function startTest() {
+  playerName = document.getElementById("player-name").value.trim();
+  if (!playerName) {
+    alert("お名前を入力してください");
+    return;
+  }
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("test-screen").style.display = "block";
+  currentQ = 0;
+  score = 0;
+  wrongQuestions = [];
+  startTime = new Date();
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[currentQ];
+  answered = false;
+
+  document.getElementById("progress-text").textContent = `問題 ${currentQ + 1} / ${questions.length}`;
+  document.getElementById("attempt-text").textContent = `${attempt}回目`;
+  document.getElementById("progress-fill").style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById("q-number").textContent = `問題 ${currentQ + 1}`;
+  document.getElementById("q-text").textContent = q.q;
+
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = `${["ア", "イ", "ウ", "エ"][i]}．${c}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    choicesEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById("feedback");
+  fb.style.display = "none";
+  fb.className = "feedback";
+  document.getElementById("btn-next").style.display = "none";
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const allBtns = document.querySelectorAll(".choice-btn");
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById("feedback");
+
+  if (idx === q.correct) {
+    btn.classList.add("correct");
+    allBtns[q.correct].classList.add("correct");
+    score++;
+    fb.className = "feedback correct";
+    fb.innerHTML = `<span class="feedback-icon">✅</span> 正解です！ ${q.explanation}`;
+  } else {
+    btn.classList.add("wrong");
+    allBtns[q.correct].classList.add("correct");
+    fb.className = "feedback wrong";
+    fb.innerHTML = `<span class="feedback-icon">❌</span> 不正解。正しい答えは「${["ア", "イ", "ウ", "エ"][q.correct]}」です。${q.explanation}`;
+    wrongQuestions.push({ num: currentQ + 1, q: q.q, correct: q.choices[q.correct] });
+  }
+
+  fb.style.display = "block";
+
+  const btnNext = document.getElementById("btn-next");
+  btnNext.style.display = "block";
+  btnNext.textContent = currentQ < questions.length - 1 ? "次の問題へ →" : "結果を見る";
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("test-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "block";
+
+  const pct = Math.round((score / questions.length) * 100);
+  const passed = pct === 100;
+
+  document.getElementById("result-icon").textContent = passed ? "🎉" : "😢";
+  document.getElementById("result-score").textContent = pct;
+  document.getElementById("attempt-badge").textContent = `${attempt}回目の挑戦`;
+
+  const msgEl = document.getElementById("result-msg");
+  if (passed) {
+    msgEl.innerHTML = `<div class="pass-msg">🏆 合格！全問正解おめでとうございます！<br>マナーガイドをしっかり理解できています。</div>`;
+    document.getElementById("btn-action").textContent = "✅ 合格済み";
+    document.getElementById("btn-action").disabled = true;
+    document.getElementById("btn-action").style.background = "#4caf50";
+    sendResult(pct, passed);
+  } else {
+    msgEl.innerHTML = `<div class="fail-msg">😢 不合格。100点になるまで再挑戦してください。<br>（正解数: ${score} / ${questions.length}問）</div>`;
+    document.getElementById("btn-action").textContent = "🔄 もう一度挑戦する";
+    document.getElementById("btn-action").disabled = false;
+
+    if (wrongQuestions.length > 0) {
+      const listEl = document.getElementById("wrong-items");
+      listEl.innerHTML = "";
+      wrongQuestions.forEach(w => {
+        const li = document.createElement("li");
+        li.innerHTML = `❌ Q${w.num}: ${w.q}<br>　✅ 正解：${w.correct}`;
+        listEl.appendChild(li);
+      });
+      document.getElementById("wrong-list").style.display = "block";
+    }
+
+    sendResult(pct, passed);
+  }
+}
+
+function retryTest() {
+  attempt++;
+  currentQ = 0;
+  score = 0;
+  wrongQuestions = [];
+  answered = false;
+  startTime = new Date();
+
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("wrong-list").style.display = "none";
+  document.getElementById("send-status").textContent = "";
+  document.getElementById("test-screen").style.display = "block";
+  showQuestion();
+}
+
+function sendResult(score, passed) {
+  const statusEl = document.getElementById("send-status");
+  statusEl.textContent = "📤 結果を送信中...";
+  statusEl.className = "send-status";
+
+  if (!GAS_URL || GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
+    statusEl.textContent = "⚠️ 結果送信先が未設定です（管理者へご連絡ください）";
+    statusEl.className = "send-status err";
+    return;
+  }
+
+  const now = new Date();
+  const payload = {
+    name: playerName,
+    score: score,
+    passed: passed ? "合格" : "不合格",
+    attempt: attempt,
+    date: now.toLocaleDateString("ja-JP"),
+    time: now.toLocaleTimeString("ja-JP")
+  };
+
+  fetch(GAS_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(() => {
+    statusEl.textContent = passed ? "✅ 合格結果を記録しました" : "📝 受験記録を保存しました";
+    statusEl.className = "send-status ok";
+  }).catch(() => {
+    statusEl.textContent = "⚠️ 送信に失敗しました。結果のスクリーンショットを上長へ送付してください。";
+    statusEl.className = "send-status err";
+  });
+}
+</script>
+</body>
+</html>
